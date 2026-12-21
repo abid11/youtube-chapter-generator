@@ -1,3 +1,5 @@
+import { NEW_BLOG_POSTS } from './newBlogPosts';
+
 export interface BlogSection {
   heading: string;
   paragraphs: string[];
@@ -16,7 +18,7 @@ export interface BlogPost {
   sections: BlogSection[];
 }
 
-export const BLOG_POSTS: BlogPost[] = [
+const ORIGINAL_BLOG_POSTS: BlogPost[] = [
   {
     slug: 'why-youtube-chapters-not-showing',
     title: "Why Your YouTube Chapters Aren't Showing Up (And How to Fix Every Cause)",
@@ -161,3 +163,8 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
 ];
+
+export const BLOG_POSTS: BlogPost[] = [...NEW_BLOG_POSTS, ...ORIGINAL_BLOG_POSTS].sort(
+  (a, b) => new Date(b.publishedDate).getTime() - new Date(a.publishedDate).getTime()
+);
+

@@ -1,6 +1,58 @@
+import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { BLOG_POSTS, BlogPost } from '../data/blogPosts';
-import { AppRoute } from '../utils/seo';
+import { AppRoute, parseHashRoute } from '../utils/seo';
+
+/**
+ * Safely renders inline internal markdown links like [Label](#/) or [Label](#/blog/slug)
+ * as React elements without using innerHTML. Plain text passes through unchanged.
+ */
+function renderInlineLinks(text: string, onNavigate: (route: AppRoute) => void): ReactNode {
+  const linkRegex = /\[([^\]]+)\]\((#\/[^)]*)\)/g;
+  const nodes: ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = linkRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(text.slice(lastIndex, match.index));
+    }
+    const label = match[1];
+    const href = match[2];
+    const targetRoute = parseHashRoute(href);
+    nodes.push(
+      <a
+        key={`${href}-${match.index}`}
+        href={href}
+        onClick={(e) => {
+          e.preventDefault();
+          onNavigate(targetRoute);
+        }}
+        className="text-[var(--color-ink)] font-medium underline underline-offset-2 decoration-[var(--color-line-strong)] hover:text-[var(--color-accent)] hover:decoration-[var(--color-accent)] transition-colors"
+      >
+        {label}
+      </a>
+    );
+    lastIndex = linkRegex.lastIndex;
+  }
+
+  if (nodes.length === 0) return text;
+  if (lastIndex < text.length) {
+    nodes.push(text.slice(lastIndex));
+  }
+  return nodes;
+}
+
+/**
+ * Picks up to 3 relevant related articles: prioritizes same category first,
+ * then fills remaining slots with distinct nearby posts so the list stays focused.
+ */
+function getRelatedPosts(currentPost: BlogPost, count = 3): BlogPost[] {
+  const others = BLOG_POSTS.filter((p) => p.slug !== currentPost.slug);
+  const sameCategory = others.filter((p) => p.category === currentPost.category);
+  const differentCategory = others.filter((p) => p.category !== currentPost.category);
+  return [...sameCategory, ...differentCategory].slice(0, count);
+}
 
 interface BlogIndexViewProps {
   onNavigate: (route: AppRoute) => void;
@@ -13,20 +65,20 @@ export function BlogIndexView({ onNavigate }: BlogIndexViewProps) {
     <div className="max-w-[1160px] mx-auto px-5 sm:px-8 pt-14 sm:pt-20 pb-20 sm:pb-28 animate-fade-up">
       <div className="max-w-2xl pb-12 sm:pb-16 border-b border-[var(--color-line)]">
         <p className="text-xs font-medium text-[var(--color-ink-muted)] mb-3">
-          Blog · Guides &amp; troubleshooting
+          Blog · {BLOG_POSTS.length} guides &amp; troubleshooting articles
         </p>
         <h1 className="text-[clamp(2.1rem,4.4vw,3.4rem)] font-bold tracking-[-0.035em] leading-[1.08] text-[var(--color-ink)]">
           Practical guides for YouTube chapters
         </h1>
         <p className="mt-4 text-[16px] sm:text-[17px] leading-[1.6] text-[var(--color-ink-secondary)]">
-          Original articles on timestamp formatting, troubleshooting missing chapter bars, and
-          writing titles that earn search clicks.
+          Original guides covering timestamp SEO, retention pacing, tutorials and podcasts, Shorts
+          alternatives, repairing broken lists, and writing clear chapter titles.
         </p>
       </div>
 
       {/* Featured Lead Article */}
       {featured && (
-        <article className="py-12 sm:py-16 border-b border-[var(--color-line)] grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <article className="py-12 sm:py-16 border-b border-[var(--color-line)] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
           <div className="lg:col-span-4 text-xs text-[var(--color-ink-muted)] flex flex-wrap items-center gap-2">
             <span className="font-medium text-[var(--color-ink-secondary)]">
               {featured.category}
@@ -36,8 +88,8 @@ export function BlogIndexView({ onNavigate }: BlogIndexViewProps) {
             <span aria-hidden="true">·</span>
             <span>{featured.readTime}</span>
           </div>
-          <div className="lg:col-span-8">
-            <h2 className="text-[clamp(1.5rem,2.6vw,2.15rem)] font-bold tracking-[-0.03em] leading-[1.18] text-[var(--color-ink)]">
+          <div className="lg:col-span-8 min-w-0">
+            <h2 className="text-[clamp(1.5rem,2.6vw,2.15rem)] font-bold tracking-[-0.03em] leading-[1.18] text-[var(--color-ink)] break-words">
               <a
                 href={`#/blog/${featured.slug}`}
                 onClick={(e) => {
@@ -72,7 +124,7 @@ export function BlogIndexView({ onNavigate }: BlogIndexViewProps) {
         {rest.map((post) => (
           <article
             key={post.slug}
-            className="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-start"
+            className="py-10 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-12 items-start"
           >
             <div className="lg:col-span-4 text-xs text-[var(--color-ink-muted)] flex flex-wrap items-center gap-2">
               <span className="font-medium text-[var(--color-ink-secondary)]">
@@ -83,8 +135,8 @@ export function BlogIndexView({ onNavigate }: BlogIndexViewProps) {
               <span aria-hidden="true">·</span>
               <span>{post.readTime}</span>
             </div>
-            <div className="lg:col-span-8">
-              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] leading-[1.22] text-[var(--color-ink)]">
+            <div className="lg:col-span-8 min-w-0">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] leading-[1.22] text-[var(--color-ink)] break-words">
                 <a
                   href={`#/blog/${post.slug}`}
                   onClick={(e) => {
@@ -146,12 +198,11 @@ interface BlogArticleViewProps {
 }
 
 export function BlogArticleView({ post, onNavigate }: BlogArticleViewProps) {
-  const currentIdx = BLOG_POSTS.findIndex((p) => p.slug === post.slug);
-  const relatedPosts = BLOG_POSTS.filter((_, idx) => idx !== currentIdx);
+  const relatedPosts = getRelatedPosts(post, 3);
 
   return (
     <article className="max-w-[1160px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-20 sm:pb-28 animate-fade-up">
-      <div className="max-w-[720px] mx-auto">
+      <div className="max-w-[720px] mx-auto min-w-0">
         <a
           href="#/blog"
           onClick={(e) => {
@@ -175,7 +226,7 @@ export function BlogArticleView({ post, onNavigate }: BlogArticleViewProps) {
             <span>{post.readTime}</span>
           </div>
 
-          <h1 className="text-[clamp(1.95rem,4vw,2.9rem)] font-bold tracking-[-0.035em] leading-[1.12] text-[var(--color-ink)]">
+          <h1 className="text-[clamp(1.85rem,4vw,2.9rem)] font-bold tracking-[-0.035em] leading-[1.12] text-[var(--color-ink)] break-words">
             {post.title}
           </h1>
 
@@ -187,16 +238,16 @@ export function BlogArticleView({ post, onNavigate }: BlogArticleViewProps) {
         <div className="py-10 space-y-10">
           {post.sections.map((section) => (
             <section key={section.heading}>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] leading-[1.25] text-[var(--color-ink)] mb-4">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] leading-[1.25] text-[var(--color-ink)] mb-4 break-words">
                 {section.heading}
               </h2>
               <div className="space-y-4">
                 {section.paragraphs.map((paragraph, i) => (
                   <p
                     key={i}
-                    className="text-[16px] leading-[1.75] text-[var(--color-ink-secondary)]"
+                    className="text-[16px] leading-[1.75] text-[var(--color-ink-secondary)] break-words"
                   >
-                    {paragraph}
+                    {renderInlineLinks(paragraph, onNavigate)}
                   </p>
                 ))}
               </div>
@@ -204,13 +255,15 @@ export function BlogArticleView({ post, onNavigate }: BlogArticleViewProps) {
               {section.bullets && (
                 <ul className="mt-5 space-y-2.5 pl-5 list-disc text-[15px] leading-[1.7] text-[var(--color-ink-secondary)]">
                   {section.bullets.map((bullet) => (
-                    <li key={bullet}>{bullet}</li>
+                    <li key={bullet} className="break-words">
+                      {renderInlineLinks(bullet, onNavigate)}
+                    </li>
                   ))}
                 </ul>
               )}
 
               {section.codeExample && (
-                <pre className="mt-6 p-5 rounded-xl bg-[var(--color-surface)] font-mono text-[13px] leading-7 text-[var(--color-ink)] overflow-x-auto tabular-nums">
+                <pre className="mt-6 p-4 sm:p-5 rounded-xl bg-[var(--color-surface)] font-mono text-[13px] leading-7 text-[var(--color-ink)] whitespace-pre-wrap break-words overflow-x-auto tabular-nums">
                   {section.codeExample}
                 </pre>
               )}
@@ -240,7 +293,7 @@ export function BlogArticleView({ post, onNavigate }: BlogArticleViewProps) {
           </a>
         </div>
 
-        {/* More Articles */}
+        {/* Related Articles (capped at 3) */}
         <section className="mt-16 pt-10 border-t border-[var(--color-line)]">
           <h2 className="text-sm font-semibold text-[var(--color-ink)] mb-6">
             More from the Marktime blog
@@ -256,7 +309,7 @@ export function BlogArticleView({ post, onNavigate }: BlogArticleViewProps) {
                   }}
                   className="group flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6"
                 >
-                  <span className="text-[16px] font-medium text-[var(--color-ink)] group-hover:text-[var(--color-accent)] transition-colors">
+                  <span className="text-[16px] font-medium text-[var(--color-ink)] group-hover:text-[var(--color-accent)] transition-colors break-words">
                     {item.title}
                   </span>
                   <span className="text-xs text-[var(--color-ink-muted)] whitespace-nowrap shrink-0">
