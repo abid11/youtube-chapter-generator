@@ -1,0 +1,6 @@
+{
+  "name": "Marktime — YouTube Chapter Generator",
+  "description": "Free client-side YouTube chapter generator and timestamp validator. Format, time-shift, and validate timestamps against YouTube's official chapter rules instantly.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
