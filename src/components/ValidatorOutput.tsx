@@ -36,7 +36,7 @@ export function ValidatorOutput({
     <div className="flex flex-col gap-7 h-full">
       {/* Ready-to-Paste Output Block */}
       <div>
-        <div className="flex items-center justify-between gap-3 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
             <h2 className="text-sm font-semibold text-[var(--color-ink)]">
               YouTube description output

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 
 const RULES_DATA = [
   {
@@ -88,7 +88,11 @@ const FAQ_DATA = [
   },
 ];
 
-export function SeoContent() {
+interface SeoContentProps {
+  onNavigateBlog?: () => void;
+}
+
+export function SeoContent({ onNavigateBlog }: SeoContentProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
@@ -248,6 +252,19 @@ export function SeoContent() {
                 Everything you need to know about formatting timestamps and troubleshooting missing
                 chapters on YouTube.
               </p>
+              {onNavigateBlog && (
+                <a
+                  href="#/blog"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigateBlog();
+                  }}
+                  className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-ink)] hover:text-[var(--color-accent)] transition-colors"
+                >
+                  Read our chapter guides
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              )}
             </div>
 
             <div className="lg:col-span-8 divide-y divide-[var(--color-line)] border-t border-b border-[var(--color-line)]">

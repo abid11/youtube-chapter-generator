@@ -197,14 +197,14 @@ export function ChapterEditor({
                             : 'hover:bg-[var(--color-surface)]'
                       }`}
                     >
-                      <div className="grid grid-cols-[96px_1fr_36px] sm:grid-cols-[108px_1fr_68px_36px] items-center gap-2.5 sm:gap-3 px-2 py-2">
+                      <div className="grid grid-cols-[80px_minmax(0,1fr)_36px] sm:grid-cols-[108px_minmax(0,1fr)_68px_36px] items-center gap-2 sm:gap-3 px-1 sm:px-2 py-2">
                         <input
                           type="text"
                           value={row.time}
                           onChange={(e) => onUpdateRow(row.id, 'time', e.target.value)}
                           placeholder="00:00"
                           aria-label={`Chapter ${idx + 1} timestamp`}
-                          className={`w-full h-11 sm:h-10 px-3 rounded-lg border bg-[var(--color-canvas)] font-mono text-sm tabular-nums text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:ring-2 transition-shadow ${
+                          className={`w-full min-w-0 h-11 sm:h-10 px-2.5 sm:px-3 rounded-lg border bg-[var(--color-canvas)] font-mono text-sm tabular-nums text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:ring-2 transition-shadow ${
                             meta && !meta.isValidTime
                               ? 'border-[var(--color-fail)] focus:ring-[var(--color-fail)]/20'
                               : 'border-[var(--color-line)] focus:border-[var(--color-ink)] focus:ring-[var(--color-ink)]/10'
@@ -216,7 +216,7 @@ export function ChapterEditor({
                           onChange={(e) => onUpdateRow(row.id, 'title', e.target.value)}
                           placeholder={idx === 0 ? 'Introduction' : 'Chapter title'}
                           aria-label={`Chapter ${idx + 1} title`}
-                          className="w-full h-11 sm:h-10 px-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas)] text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-ink)]/10 transition-shadow"
+                          className="w-full min-w-0 h-11 sm:h-10 px-2.5 sm:px-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-canvas)] text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-muted)] focus:outline-none focus:border-[var(--color-ink)] focus:ring-2 focus:ring-[var(--color-ink)]/10 transition-shadow"
                         />
                         <span
                           className={`hidden sm:block text-right font-mono text-xs tabular-nums ${
