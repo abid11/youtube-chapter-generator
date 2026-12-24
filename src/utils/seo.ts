@@ -66,11 +66,11 @@ export function updatePageSeo({ title, description, canonicalHash }: SeoPayload)
   setMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
   setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
   setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', title);
-  setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description); setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+  setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description); setMetaTag('meta[property="og:url"]', 'property', 'og:url', `${window.location.origin}${canonicalHash}`);
 
   const canonicalUrl =
     typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname}${canonicalHash === '#/' ? '' : canonicalHash}`
+      ? `${window.location.origin}${canonicalHash}`
       : '';
 
   if (canonicalUrl) {
