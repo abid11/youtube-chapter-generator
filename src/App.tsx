@@ -77,8 +77,8 @@ export default function App() {
       setRoute(parseHashRoute(window.location.pathname !== '/' ? window.location.pathname : window.location.hash));
       setMobileMenuOpen(false);
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    if (/^#\/?(blog(\/.*)?|about|contact|privacy)$/.test(window.location.hash)) { window.history.replaceState(null, '', window.location.hash.replace(/^#/, '')); } window.addEventListener('popstate', onHashChange); window.addEventListener('hashchange', onHashChange); const handleClick = (event: MouseEvent) => { const link = (event.target as HTMLElement).closest('a'); const href = link?.getAttribute('href'); if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !href || !/^\/(blog(\/.*)?|about|contact|privacy)?$/.test(href)) return; event.preventDefault(); if (window.location.pathname !== href) window.history.pushState(null, '', href); setRoute(parseHashRoute(href)); window.scrollTo({ top: 0, behavior: 'smooth' }); }; document.addEventListener('click', handleClick);
+    return () => { window.removeEventListener('hashchange', onHashChange); window.removeEventListener('popstate', onHashChange); document.removeEventListener('click', handleClick); };
   }, []);
 
   // Update document title, meta description, OpenGraph, Twitter, and canonical link per route
@@ -88,42 +88,42 @@ export default function App() {
         title: 'YouTube Chapter Generator — Format & Validate Timestamps Free',
         description:
           'Free YouTube chapter generator and YouTube timestamp maker. Paste lines or edit rows, shift timestamps by seconds, validate all YouTube chapter rules live, and copy clean output.',
-        canonicalHash: '#/',
+        canonicalHash: '/',
       });
     } else if (route.view === 'blog') {
       updatePageSeo({
         title: 'Blog — YouTube Chapter Guides & Troubleshooting | Marktime',
         description:
           'Original guides on fixing missing YouTube chapters, writing chapter titles for Google Key Moments, and updating timestamps fast after video edits.',
-        canonicalHash: '#/blog',
+        canonicalHash: '/blog',
       });
     } else if (route.view === 'article') {
       const post = BLOG_POSTS.find((p) => p.slug === route.slug) ?? BLOG_POSTS[0];
       updatePageSeo({
         title: `${post.title} | Marktime`,
         description: post.metaDescription,
-        canonicalHash: `#/blog/${post.slug}`,
+        canonicalHash: `/blog/${post.slug}`,
       });
     } else if (route.view === 'about') {
       updatePageSeo({
         title: 'About Us — Marktime YouTube Chapter Generator',
         description:
           'Learn how Marktime builds fast, privacy-first tools for YouTube creators with zero accounts, no server uploads, and clear documentation.',
-        canonicalHash: '#/about',
+        canonicalHash: '/about',
       });
     } else if (route.view === 'contact') {
       updatePageSeo({
         title: 'Contact Us — Marktime Support & Feedback',
         description:
           'Contact the Marktime team with bug reports, feature requests, or questions about the free YouTube chapter generator and timestamp validator.',
-        canonicalHash: '#/contact',
+        canonicalHash: '/contact',
       });
     } else if (route.view === 'privacy') {
       updatePageSeo({
         title: 'Privacy Policy — Cookies & Advertising | Marktime',
         description:
           'Read Marktime’s Privacy Policy covering local storage, cookies, Google AdSense third-party advertising cookies, personalised ads, and opt-out controls.',
-        canonicalHash: '#/privacy',
+        canonicalHash: '/privacy',
       });
     }
   }, [route]);
