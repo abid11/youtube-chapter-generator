@@ -35,16 +35,16 @@ import {
 } from './utils/seo';
 
 const NAV_ITEMS: { label: string; route: AppRoute; href: string }[] = [
-  { label: 'Generator', route: { view: 'generator' }, href: '#/' },
-  { label: 'Blog', route: { view: 'blog' }, href: '#/blog' },
-  { label: 'About', route: { view: 'about' }, href: '#/about' },
-  { label: 'Contact', route: { view: 'contact' }, href: '#/contact' },
-  { label: 'Privacy', route: { view: 'privacy' }, href: '#/privacy' },
+  { label: 'Generator', route: { view: 'generator' }, href: '/' },
+  { label: 'Blog', route: { view: 'blog' }, href: '/blog' },
+  { label: 'About', route: { view: 'about' }, href: '/about' },
+  { label: 'Contact', route: { view: 'contact' }, href: '/contact' },
+  { label: 'Privacy', route: { view: 'privacy' }, href: '/privacy' },
 ];
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
-    typeof window !== 'undefined' ? parseHashRoute(window.location.hash) : { view: 'generator' }
+    typeof window !== 'undefined' ? parseHashRoute(window.location.pathname !== '/' ? window.location.pathname : window.location.hash) : { view: 'generator' }
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [forceCookieBanner, setForceCookieBanner] = useState(false);
@@ -74,7 +74,7 @@ export default function App() {
   // Listen to browser back/forward navigation
   useEffect(() => {
     const onHashChange = () => {
-      setRoute(parseHashRoute(window.location.hash));
+      setRoute(parseHashRoute(window.location.pathname !== '/' ? window.location.pathname : window.location.hash));
       setMobileMenuOpen(false);
     };
     window.addEventListener('hashchange', onHashChange);
@@ -130,8 +130,8 @@ export default function App() {
 
   const navigate = useCallback((nextRoute: AppRoute) => {
     const nextHash = routeToHash(nextRoute);
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
+    if (window.location.pathname !== nextHash) {
+      window.history.pushState(null, '', nextHash); setRoute(parseHashRoute(nextHash));
     }
     setRoute(nextRoute);
     setMobileMenuOpen(false);
@@ -329,7 +329,7 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-[var(--color-canvas)]/95 backdrop-blur-md border-b border-[var(--color-line)]">
         <div className="max-w-[1160px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4 sm:gap-8">
           <a
-            href="#/"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
               navigate({ view: 'generator' });
@@ -530,7 +530,7 @@ export default function App() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs text-[var(--color-ink-muted)]">
               <a
-                href="#/"
+                href="/"
                 onClick={(e) => {
                   e.preventDefault();
                   navigate({ view: 'generator' });
