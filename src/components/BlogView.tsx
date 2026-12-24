@@ -23,7 +23,7 @@ function renderInlineLinks(text: string, onNavigate: (route: AppRoute) => void):
     nodes.push(
       <a
         key={`${href}-${match.index}`}
-        href={href}
+        href={href.replace(/^#/, '')}
         onClick={(e) => {
           e.preventDefault();
           onNavigate(targetRoute);
@@ -91,7 +91,7 @@ export function BlogIndexView({ onNavigate }: BlogIndexViewProps) {
           <div className="lg:col-span-8 min-w-0">
             <h2 className="text-[clamp(1.5rem,2.6vw,2.15rem)] font-bold tracking-[-0.03em] leading-[1.18] text-[var(--color-ink)] break-words">
               <a
-                href={`#/blog/${featured.slug}`}
+                href={`/blog/${featured.slug}`}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate({ view: 'article', slug: featured.slug });
@@ -105,7 +105,7 @@ export function BlogIndexView({ onNavigate }: BlogIndexViewProps) {
               {featured.excerpt}
             </p>
             <a
-              href={`#/blog/${featured.slug}`}
+              href={`/blog/${featured.slug}`}
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate({ view: 'article', slug: featured.slug });
@@ -138,7 +138,7 @@ export function BlogIndexView({ onNavigate }: BlogIndexViewProps) {
             <div className="lg:col-span-8 min-w-0">
               <h2 className="text-xl sm:text-2xl font-bold tracking-[-0.025em] leading-[1.22] text-[var(--color-ink)] break-words">
                 <a
-                  href={`#/blog/${post.slug}`}
+                  href={`/blog/${post.slug}`}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate({ view: 'article', slug: post.slug });
@@ -152,7 +152,7 @@ export function BlogIndexView({ onNavigate }: BlogIndexViewProps) {
                 {post.excerpt}
               </p>
               <a
-                href={`#/blog/${post.slug}`}
+                href={`/blog/${post.slug}`}
                 onClick={(e) => {
                   e.preventDefault();
                   onNavigate({ view: 'article', slug: post.slug });
@@ -178,7 +178,7 @@ export function BlogIndexView({ onNavigate }: BlogIndexViewProps) {
           </p>
         </div>
         <a
-          href="#/"
+          href="/"
           onClick={(e) => {
             e.preventDefault();
             onNavigate({ view: 'generator' });
@@ -204,7 +204,7 @@ export function BlogArticleView({ post, onNavigate }: BlogArticleViewProps) {
     <article className="max-w-[1160px] mx-auto px-5 sm:px-8 pt-12 sm:pt-16 pb-20 sm:pb-28 animate-fade-up">
       <div className="max-w-[720px] mx-auto min-w-0">
         <a
-          href="#/blog"
+          href="/blog"
           onClick={(e) => {
             e.preventDefault();
             onNavigate({ view: 'blog' });
@@ -282,7 +282,7 @@ export function BlogArticleView({ post, onNavigate }: BlogArticleViewProps) {
             </p>
           </div>
           <a
-            href="#/"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
               onNavigate({ view: 'generator' });
@@ -302,7 +302,7 @@ export function BlogArticleView({ post, onNavigate }: BlogArticleViewProps) {
             {relatedPosts.map((item) => (
               <div key={item.slug} className="py-5 first:pt-0 last:pb-0">
                 <a
-                  href={`#/blog/${item.slug}`}
+                  href={`/blog/${item.slug}`}
                   onClick={(e) => {
                     e.preventDefault();
                     onNavigate({ view: 'article', slug: item.slug });
