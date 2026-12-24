@@ -29,17 +29,17 @@ export function parseHashRoute(hash: string): AppRoute {
 export function routeToHash(route: AppRoute): string {
   switch (route.view) {
     case 'generator':
-      return '#/';
+      return '/';
     case 'blog':
-      return '#/blog';
+      return '/blog';
     case 'article':
-      return `#/blog/${route.slug}`;
+      return `/blog/${route.slug}`;
     case 'about':
-      return '#/about';
+      return '/about';
     case 'contact':
-      return '#/contact';
+      return '/contact';
     case 'privacy':
-      return '#/privacy';
+      return '/privacy';
   }
 }
 
@@ -66,7 +66,7 @@ export function updatePageSeo({ title, description, canonicalHash }: SeoPayload)
   setMetaTag('meta[property="og:title"]', 'property', 'og:title', title);
   setMetaTag('meta[property="og:description"]', 'property', 'og:description', description);
   setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', title);
-  setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description);
+  setMetaTag('meta[name="twitter:description"]', 'name', 'twitter:description', description); setMetaTag('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
 
   const canonicalUrl =
     typeof window !== 'undefined'
